@@ -13,6 +13,7 @@ const DEMOS = [
   { id: 'mwz5n38s68c0d4' }, // 图解标签：火山的内部结构
   { id: 'mwz5n38673da6f' }, // 过程时间轴：菜豆的一生
   { id: 'mwz5n38q809827' }, // 过程时间轴：蝴蝶的一生
+  { id: 'mx1vzyh0dab3e3' }, // 互动场景：广州地标与花景（24 个对象）
   { id: 'mwymzuu14b6856', subject: '科学' },
   { id: 'mwyngkq51f78f0', subject: '科学' },
   { id: 'mwyo7taie1e20d' },
@@ -37,7 +38,9 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(path.join(OUT, 'lessons'), { recursive: true });
 fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
-for (const f of ['play.html', 'play.js', 'label.html', 'label.js', 'process.html', 'process.js', 'style.css']) fs.copyFileSync(path.join(ROOT, 'public', f), path.join(OUT, f));
+for (const f of ['play.html', 'play.js', 'label.html', 'label.js', 'process.html', 'process.js', 'pop.html', 'pop.js', 'film.html', 'film.js', 'paper-common.js', 'style.css']) fs.copyFileSync(path.join(ROOT, 'public', f), path.join(OUT, f));
+// 纸艺页面用到的第三方库（papercraft、three.js，都是 MIT）和纸火车图片
+for (const dir of ['papercraft', 'vendor', 'assets']) fs.cpSync(path.join(ROOT, 'public', dir), path.join(OUT, dir), { recursive: true });
 
 const lessons = [];
 for (const demo of DEMOS) {
@@ -81,6 +84,18 @@ const card = (l) => {
       ${l.sort ? `<p class="hint">分类任务：${esc(l.sort.categories.join(' / '))}</p>` : ''}
     </a>`;
 };
+// 纸艺版本：同一份互动场景数据的三维玩法。挑几份放在最前面展示。
+const PAPER = ['mx1vzyh0dab3e3', 'mwyo7tbb3b595f', 'mwymzuu14b6856'];
+const paperCard = (l) => `<div class="panel lesson">
+      <div class="thumb"><img src="lessons/${l.id}/${l.scene}" alt="" loading="lazy"></div>
+      <p class="subject">${esc(l.subject)}</p>
+      <h3>${esc(l.title)}</h3>
+      <p class="hint">${l.layers.filter((x) => x.isObject).length} 张纸片</p>
+      <div class="pair">
+        <a class="btn primary" href="film.html?id=${l.id}">纸火车旅行</a>
+        <a class="btn" href="pop.html?id=${l.id}">立体书</a>
+      </div>
+    </div>`;
 const of = (type) => lessons.filter((l) => (l.type || 'scene') === type);
 const section = (type, title, text) =>
   of(type).length
@@ -110,6 +125,8 @@ const html = `<!doctype html>
   .demo-card { text-decoration: none; color: inherit; transition: transform .15s, border-color .15s; }
   .demo-card:hover { transform: translateY(-2px); border-color: var(--brand); }
   .subject { align-self: flex-start; font-size: 13px; font-weight: 600; color: var(--brand); background: color-mix(in srgb, var(--brand) 14%, #fff); padding: 1px 10px; border-radius: 999px; margin-top: 4px; }
+  .pair { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .pair .btn { margin-top: 0; }
   .edits { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
   .edits figure { margin: 0; }
   .edits img { width: 100%; display: block; border-radius: 10px; border: 1px solid var(--line); }
@@ -127,11 +144,21 @@ const html = `<!doctype html>
     <p class="notice">这里的图片、知识卡和分类全部由 AI 生成，<b>没有经过教师审核</b>，其中有已知的错误，仅用于演示技术效果，请勿直接用于教学。</p>
   </header>
 
+  ${
+    lessons.some((l) => PAPER.includes(l.id))
+      ? `<h2>纸艺立体书：把拆出来的图层立成纸片</h2>
+  <p class="hint" style="margin-bottom:12px">Seedream 5.5 拆出的透明图层直接当纸片，用 papercraft 和 three.js 立成一个纸做的世界。<b>纸火车旅行</b>是一段动画：小火车开过，地标和树丛在它前方一波波立起，从白天开到夜晚。<b>立体书</b>是玩法：按线索点对一张纸片，它就沿折痕立起来。火车本身也是 Seedream 5.5 直接生成的透明背景图。</p>
+  <div class="grid">
+    ${PAPER.map((id) => lessons.find((l) => l.id === id)).filter(Boolean).map(paperCard).join('\n    ')}
+  </div>`
+      : ''
+  }
+
   ${section('label', '图解标签：图上的字能被认出来、拿下来', 'Seedream 5.5 先画出带文字标注的图解，拆分图层时再用富文本 OCR 认出每个标签的文字和位置。标签被抽走后，学生把名称放回正确的地方。这是 5.5 新增的能力。')}
 
   ${section('process', '过程时间轴：同一个画面，一步一步变', '第一张图画好后，后面每一步都是在上一张图上做修改。Seedream 5.5 的多轮编辑一致性让场景和视角保持不变，只有该变的在变。可以沿时间轴翻看，也可以给打乱的画面排序。')}
 
-  ${section('scene', '互动场景：把画面里的事物一个个拆出来', '一张场景图里的每个事物都被拆成独立的透明图层，被遮住的部分和底图会自动补全。四种玩法：探索、找一找、分一分、拼一拼。')}
+  ${section('scene', '互动场景：把画面里的事物一个个拆出来', '一张场景图里的每个事物都被拆成独立的透明图层，被遮住的部分和底图会自动补全。四种玩法：探索、找一找、分一分、拼一拼；每份课件里都有“纸艺立体书”的入口。')}
 
   ${
     edits.length

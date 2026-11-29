@@ -32,6 +32,7 @@ async function init() {
 
   document.title = lesson.title;
   $('title').textContent = lesson.title;
+  $('popLink').href = `pop.html?id=${id}`; // 同一份图层数据的三维纸艺版
   $('intro').textContent = lesson.intro || '';
   stage.style.aspectRatio = `${lesson.width} / ${lesson.height}`;
 

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>纸艺立体书</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #c9b27e; font: 16px/1.6 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; color: #2b2118; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  .panel, .hint, #loading { z-index: 10; }
+  .panel {
+    position: fixed; left: 16px; top: 16px; width: min(340px, calc(100vw - 32px)); padding: 14px 16px; border-radius: 14px;
+    background: rgba(255, 250, 240, .93); box-shadow: 0 6px 24px rgba(60, 40, 20, .25); backdrop-filter: blur(4px);
+  }
+  .panel a { color: #7a6a58; font-size: 13px; text-decoration: none; }
+  .panel a.go { color: #2f8f5b; font-size: 14px; font-weight: 600; }
+  .panel h1 { font-size: 20px; margin: 2px 0 6px; line-height: 1.3; }
+  .panel .label { font-size: 13px; font-weight: 600; color: #2f8f5b; margin: 0; }
+  .panel .clue { font-size: 17px; font-weight: 600; margin: 2px 0 0; line-height: 1.5; }
+  .panel .feedback { min-height: 1.6em; margin: 8px 0 0; font-weight: 600; }
+  .panel .feedback.good { color: #2f8f5b; }
+  .panel .feedback.bad { color: #c2452f; }
+  .bar { height: 8px; border-radius: 99px; background: #e6dccb; overflow: hidden; margin-top: 10px; }
+  .bar i { display: block; height: 100%; width: 0; background: #f2a03d; transition: width .3s; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  button {
+    font: inherit; font-size: 14px; font-weight: 600; min-height: 36px; padding: 0 14px; border-radius: 99px;
+    border: 1px solid #d8cbb6; background: #fffaf0; color: inherit; cursor: pointer;
+  }
+  button:hover { border-color: #2f8f5b; }
+  button.primary { background: #2f8f5b; border-color: #2f8f5b; color: #fff; }
+  button[aria-pressed="true"] { background: #2b2118; border-color: #2b2118; color: #fff; }
+  .hint { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); font-size: 13px; color: #fff6e4; opacity: .9; pointer-events: none; text-shadow: 0 1px 3px #5a3a20; white-space: nowrap; }
+  #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff6e4; font-size: 18px; text-shadow: 0 1px 3px #5a3a20; }
+  [hidden] { display: none !important; }
+</style>
+<!-- three.js 和 papercraft 的库都放在项目里（MIT，许可文件在各自目录），不依赖外网 -->
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js", "papercraft/": "./papercraft/" } }</script>
+</head>
+<body>
+<div id="loading">正在折纸…</div>
+<aside class="panel" id="panel" hidden>
+  <a id="back" href="./">← 返回课件列表</a>
+  <h1 id="title"></h1>
+  <p class="label" id="label"></p>
+  <p class="clue" id="clue"></p>
+  <p class="feedback" id="feedback" role="status"></p>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="row">
+    <button class="primary" id="next" hidden>下一个</button>
+    <button id="all">全部立起来</button>
+    <button id="reset">重新开始</button>
+  </div>
+  <div class="row">
+    <a class="go" id="film" href="#">▶ 看纸火车旅行动画</a>
+  </div>
+  <div class="row" id="moods">
+    <button data-mood="day" aria-pressed="true">白天</button>
+    <button data-mood="dusk" aria-pressed="false">黄昏</button>
+    <button data-mood="night" aria-pressed="false">夜晚</button>
+  </div>
+</aside>
+<div class="hint" id="hint">点纸面上躺着的纸片 · 拖动转动视角 · 滚轮或双指缩放</div>
+<script type="module" src="./pop.js"></script>
+</body>
+</html>

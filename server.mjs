@@ -129,7 +129,7 @@ async function createLesson(req, res) {
   } catch {
     return send(res, 400, { error: '请求格式不正确' });
   }
-  const topic = String(input.topic || '').trim().slice(0, 60);
+  const topic = String(input.topic || '').trim().slice(0, 300);
   const subject = Object.hasOwn(SUBJECTS, input.subject) ? input.subject : '科学';
   const grade = GRADES.includes(input.grade) ? input.grade : GRADES[1];
   const type = Object.hasOwn(TYPES, input.type) ? input.type : 'scene';
